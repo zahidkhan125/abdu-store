@@ -38,8 +38,42 @@ var App = (function ($) {
     });
 
     /* ---------- Sidebar toggle (mobile) ---------- */
-    $('#sidebarToggle, #sidebarBackdrop').on('click', function () {
-        $('#appWrapper').toggleClass('sidebar-open');
+    // Phone/tablet: slide the sidebar over the page. Computer: collapse it
+    // (remembered in this browser).
+    var $wrapper = $('#appWrapper');
+    var isDesktop = function () { return window.matchMedia('(min-width: 992px)').matches; };
+    try {
+        if (window.localStorage.getItem('sidebarCollapsed') === '1') { $wrapper.addClass('sidebar-collapsed'); }
+    } catch (e) { /* storage blocked */ }
+    $('#sidebarToggle').on('click', function () {
+        if (isDesktop()) {
+            $wrapper.toggleClass('sidebar-collapsed');
+            try { window.localStorage.setItem('sidebarCollapsed', $wrapper.hasClass('sidebar-collapsed') ? '1' : '0'); } catch (e) { /* ignore */ }
+        } else {
+            $wrapper.toggleClass('sidebar-open');
+        }
+    });
+    $('#sidebarBackdrop').on('click', function () { $wrapper.removeClass('sidebar-open'); });
+
+    /* ---------- Top bar: find a customer and open their profile ---------- */
+    $(function () {
+        var $find = $('#globalCustomerSearch');
+        if (!$find.length) { return; }
+        App.autocomplete($find, {
+            source: $find.data('source'),
+            empty: 'No customer found.',
+            render: function (c) {
+                var owes = parseFloat(c.current_balance) > 0;
+                return '<div class="d-flex"><span class="mr-auto">' + App.escape(c.name) +
+                    ' <small class="text-muted">' + App.escape(c.customer_code) + ' · ' + App.escape(c.mobile) + '</small>' +
+                    (c.status !== 'active' ? ' <span class="badge badge-secondary">Inactive</span>' : '') + '</span>' +
+                    '<small class="' + (owes ? 'text-danger' : 'text-muted') + '">' + App.escape(c.balance_formatted) + '</small></div>';
+            },
+            select: function (c) {
+                $find.val('');
+                window.location.href = App.url('customers/view/' + c.id);
+            }
+        });
     });
 
     /* ---------- Print buttons ---------- */
@@ -173,7 +207,7 @@ var App = (function ($) {
         return Swal.fire({
             icon: 'question', title: title, text: text || '',
             showCancelButton: true, confirmButtonText: confirmText || 'Yes',
-            confirmButtonColor: '#16a34a', reverseButtons: true, focusCancel: true
+            confirmButtonColor: '#056464', reverseButtons: true, focusCancel: true
         }).then(function (r) { return r.isConfirmed; });
     }
 

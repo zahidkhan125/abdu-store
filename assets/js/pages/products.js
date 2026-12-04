@@ -162,7 +162,7 @@
             inputAttributes: { maxlength: 100, autocomplete: 'off' },
             showCancelButton: true,
             confirmButtonText: 'Save',
-            confirmButtonColor: '#16a34a',
+            confirmButtonColor: '#056464',
             reverseButtons: true,
             showLoaderOnConfirm: true,
             preConfirm: function (name) {

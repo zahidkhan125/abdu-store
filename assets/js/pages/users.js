@@ -30,7 +30,7 @@
                   '<div class="small text-muted mt-2">They will be asked to choose their own password after logging in with this one.</div>',
             showCancelButton: true,
             confirmButtonText: 'Reset password',
-            confirmButtonColor: '#16a34a',
+            confirmButtonColor: '#056464',
             reverseButtons: true,
             showLoaderOnConfirm: true,
             didOpen: function () { $('#rpPass').trigger('focus'); },

@@ -68,16 +68,17 @@ $config['password_min_length']  = 6;
 |--------------------------------------------------------------------------
 | Items are only shown when the user has the permission.
 | 'match' = first URI segment(s) that highlight the item.
+| 'section' = heading shown above the first visible item of each group.
 */
 $config['sidebar_menu'] = array(
-    array('label' => 'Dashboard', 'icon' => 'fa-tachometer-alt', 'url' => 'dashboard', 'permission' => 'dashboard.view', 'match' => array('dashboard')),
-    array('label' => 'New Sale',  'icon' => 'fa-cash-register',  'url' => 'sales/create', 'permission' => 'sales.create', 'match' => array()),
-    array('label' => 'Sales',     'icon' => 'fa-receipt',        'url' => 'sales',     'permission' => 'sales.view',     'match' => array('sales')),
-    array('label' => 'Receive Payment', 'icon' => 'fa-hand-holding-usd', 'url' => 'payments/create', 'permission' => 'payments.create', 'match' => array()),
-    array('label' => 'Payments',  'icon' => 'fa-wallet',         'url' => 'payments',  'permission' => 'payments.view',  'match' => array('payments')),
-    array('label' => 'Customers', 'icon' => 'fa-users',          'url' => 'customers', 'permission' => 'customers.view', 'match' => array('customers')),
-    array('label' => 'Products',  'icon' => 'fa-boxes',          'url' => 'products',  'permission' => 'products.view',  'match' => array('products')),
-    array('label' => 'Reports',   'icon' => 'fa-chart-bar',      'url' => 'reports',   'permission' => 'reports.view',   'match' => array('reports')),
-    array('label' => 'Users',     'icon' => 'fa-user-shield',    'url' => 'users',     'permission' => 'users.manage',   'match' => array('users')),
-    array('label' => 'Settings',  'icon' => 'fa-cog',            'url' => 'settings',  'permission' => 'settings.edit',  'match' => array('settings')),
+    array('section' => 'Main',    'label' => 'Dashboard', 'icon' => 'fa-tachometer-alt', 'url' => 'dashboard', 'permission' => 'dashboard.view', 'match' => array('dashboard')),
+    array('section' => 'Billing', 'label' => 'New Sale',  'icon' => 'fa-cash-register',  'url' => 'sales/create', 'permission' => 'sales.create', 'match' => array()),
+    array('section' => 'Billing', 'label' => 'Sales',     'icon' => 'fa-receipt',        'url' => 'sales',     'permission' => 'sales.view',     'match' => array('sales')),
+    array('section' => 'Billing', 'label' => 'Receive Payment', 'icon' => 'fa-hand-holding-usd', 'url' => 'payments/create', 'permission' => 'payments.create', 'match' => array()),
+    array('section' => 'Billing', 'label' => 'Payments',  'icon' => 'fa-wallet',         'url' => 'payments',  'permission' => 'payments.view',  'match' => array('payments')),
+    array('section' => 'Records', 'label' => 'Customers', 'icon' => 'fa-users',          'url' => 'customers', 'permission' => 'customers.view', 'match' => array('customers')),
+    array('section' => 'Records', 'label' => 'Products',  'icon' => 'fa-boxes',          'url' => 'products',  'permission' => 'products.view',  'match' => array('products')),
+    array('section' => 'Admin',   'label' => 'Reports',   'icon' => 'fa-chart-bar',      'url' => 'reports',   'permission' => 'reports.view',   'match' => array('reports')),
+    array('section' => 'Admin',   'label' => 'Users',     'icon' => 'fa-user-shield',    'url' => 'users',     'permission' => 'users.manage',   'match' => array('users')),
+    array('section' => 'Admin',   'label' => 'Settings',  'icon' => 'fa-cog',            'url' => 'settings',  'permission' => 'settings.edit',  'match' => array('settings')),
 );

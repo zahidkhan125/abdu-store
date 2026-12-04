@@ -1,31 +1,45 @@
 <?php defined('BASEPATH') OR exit('No direct script access allowed');
 $s = $summary;
+// label, value, note, icon, colour, link (or NULL)
 $cards = array(
-    array('Today\'s Sales',        format_money($s['today_sales']),        $s['today_sale_count'] . ' sale(s) today', 'fa-shopping-cart',   'primary'),
-    array('Cash Received (Sales)', format_money($s['today_cash']),         'Collected at counter',                   'fa-money-bill-wave', 'success'),
-    array('Credit Given Today',    format_money($s['today_credit']),       'New udhar today',                        'fa-hand-holding-usd','warning'),
-    array('Payments Received',     format_money($s['today_payments']),     'Udhar recovered today',                  'fa-wallet',          'info'),
-    array('Total Outstanding',     format_money($s['total_outstanding']),  $s['customers_with_balance'] . ' customer(s) owe', 'fa-file-invoice-dollar', 'danger'),
-    array('Customers',             number_format($s['total_customers']),   'Registered',                             'fa-users',           'secondary'),
-    array('Products',              number_format($s['total_products']),    'Active',                                 'fa-boxes',           'dark'),
+    array('Today\'s Sales',     format_money($s['today_sales']),    $s['today_sale_count'] . ' sale(s) today', 'fa-shopping-bag',     'primary', user_can('sales.view') ? 'sales' : NULL),
+    array('Cash at Counter',    format_money($s['today_cash']),     'Received with sales today',               'fa-money-bill-wave',  'success', NULL),
+    array('Udhar Given Today',  format_money($s['today_credit']),   'New credit today',                        'fa-hand-holding-usd', 'warning', NULL),
+    array('Payments Received',  format_money($s['today_payments']), 'Udhar recovered today',                   'fa-wallet',           'info',    user_can('payments.view') ? 'payments' : NULL),
 );
+$totals = array(
+    array('Customers', number_format($s['total_customers']), 'Registered', 'fa-users', 'secondary', user_can('customers.view') ? 'customers' : NULL),
+    array('Products',  number_format($s['total_products']),  'Active',     'fa-boxes', 'dark',      user_can('products.view') ? 'products' : NULL),
+);
+$stat = function ($c, $filled = FALSE) {
+    $tag = $c[5] !== NULL ? 'a href="' . site_url($c[5]) . '"' : 'div';
+    ob_start(); ?>
+    <<?= $tag ?> class="card stat-card h-100 text-decoration-none <?= $filled ? 'stat-filled' : '' ?>">
+        <div class="card-body d-flex justify-content-between align-items-start">
+            <div class="mr-2">
+                <div class="stat-label"><?= e($c[0]) ?></div>
+                <div class="stat-value <?= $filled ? '' : 'text-' . $c[4] ?>"><?= e($c[1]) ?></div>
+                <div class="stat-sub"><?= e($c[2]) ?></div>
+            </div>
+            <span class="stat-icon bg-<?= $c[4] ?>"><i class="fas <?= $c[3] ?>"></i></span>
+        </div>
+    </<?= $c[5] !== NULL ? 'a' : 'div' ?>>
+    <?php return ob_get_clean();
+};
 ?>
 <div class="row">
     <?php foreach ($cards as $c): ?>
-        <div class="col-6 col-md-4 col-xl-3 mb-3">
-            <div class="card stat-card border-left-<?= $c[4] ?> h-100">
-                <div class="card-body">
-                    <div class="d-flex justify-content-between align-items-start">
-                        <div>
-                            <div class="stat-label"><?= e($c[0]) ?></div>
-                            <div class="stat-value"><?= e($c[1]) ?></div>
-                            <div class="stat-sub"><?= e($c[2]) ?></div>
-                        </div>
-                        <i class="fas <?= $c[3] ?> fa-2x text-<?= $c[4] ?> stat-icon"></i>
-                    </div>
-                </div>
-            </div>
-        </div>
+        <div class="col-6 col-xl-3 mb-3"><?= $stat($c) ?></div>
+    <?php endforeach; ?>
+</div>
+<div class="row">
+    <div class="col-md-6 col-xl-6 mb-3">
+        <?= $stat(array('Total Udhar Outstanding', format_money($s['total_outstanding']),
+            $s['customers_with_balance'] . ' customer(s) owe money', 'fa-file-invoice-dollar', 'danger',
+            user_can('reports.view') ? 'reports/outstanding' : NULL), TRUE) ?>
+    </div>
+    <?php foreach ($totals as $c): ?>
+        <div class="col-6 col-md-3 col-xl-3 mb-3"><?= $stat($c) ?></div>
     <?php endforeach; ?>
 </div>
 

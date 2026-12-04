@@ -10,7 +10,7 @@ $symbol = e(setting('currency_symbol', 'Rs.'));
     <div class="col-lg-8 mb-3">
         <div class="card h-100">
             <div class="card-header"><i class="fas fa-shopping-basket"></i> Items</div>
-            <div class="card-body pb-0">
+            <div class="card-body pb-0 flex-grow-0">
                 <div class="form-group position-relative">
                     <div class="input-group">
                         <div class="input-group-prepend"><span class="input-group-text"><i class="fas fa-search"></i></span></div>
