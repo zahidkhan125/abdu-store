@@ -1,0 +1,18 @@
+# Runtime files
+application/logs/*
+!application/logs/index.html
+application/cache/*
+!application/cache/index.html
+
+# Uploaded files (store logo); keep the folder and its protection
+uploads/*
+!uploads/.htaccess
+!uploads/index.html
+
+# Editor / tool / OS files
+.qodo/
+.vscode/
+.idea/
+Thumbs.db
+desktop.ini
+.DS_Store

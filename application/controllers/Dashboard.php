@@ -1,0 +1,18 @@
+<?php
+defined('BASEPATH') OR exit('No direct script access allowed');
+
+class Dashboard extends Auth_Controller
+{
+    public function index()
+    {
+        $this->require_permission('dashboard.view');
+        $this->load->model('Dashboard_model');
+
+        $this->render('dashboard/index', array(
+            'summary'         => $this->Dashboard_model->summary(),
+            'recent_sales'    => $this->Dashboard_model->recent_sales(),
+            'recent_payments' => $this->Dashboard_model->recent_payments(),
+            'top_outstanding' => $this->Dashboard_model->top_outstanding(),
+        ), 'Dashboard');
+    }
+}
