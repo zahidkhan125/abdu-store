@@ -217,9 +217,10 @@ updates `stock_qty` in one transaction. Phase 4 (sales) uses it for `sale` and
   product is created and no stock changes. Shopkeepers can use it too. Profit
   is unknown for custom items, because they have no purchase price.
 - **Customer** is optional. With no customer it is a walk-in sale and must be
-  paid in full. With a customer, any part can be left as udhar: type the amount
-  received, or use "Full amount" / "All udhar (0)". The screen shows the
-  customer's previous and new balance.
+  paid in full. With a customer, the whole bill is **udhar by default**
+  (Received = 0). If the customer pays something, type the amount received or
+  click "Full amount"; "All udhar (0)" goes back to the default. The screen
+  shows the customer's previous and new balance.
 - **Discount** on the whole bill, and optional notes.
 - Saving creates the sale (`S-000001`…), its items, the stock movements (for
   tracked products) and the ledger entries (`SALE` debit, `SALE_RECEIPT`
@@ -248,7 +249,7 @@ updates `stock_qty` in one transaction. Phase 4 (sales) uses it for `sale` and
 | 4 | Add the same product again | Its quantity goes up by 1 instead of a new line |
 | 5 | No customer, change Received to less than the total, Save | "A walk-in sale must be paid in full…" |
 | 6 | No customer, Save | Receipt opens, Walk-in, status Paid |
-| 7 | Choose a customer, click "All udhar (0)", Save | Udhar sale; receipt shows previous and current balance; customer balance increased |
+| 7 | Choose a customer, add items, Save (Received stays 0) | Udhar sale; receipt shows previous and current balance; customer balance increased |
 | 8 | Customer sale with Received less than Total | Status Partial; ledger shows Sale (debit) and Cash received (credit) |
 | 9 | Discount larger than the items total | "Discount cannot be more than the items total." |
 | 10 | Received more than the total | "Received cannot be more than the sale total…" |

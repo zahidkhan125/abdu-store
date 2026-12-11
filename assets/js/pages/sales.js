@@ -85,7 +85,11 @@
         var $tbody = $('#itemsTable tbody');
         var $received = $('#amountReceived');
         var lineIndex = 0;
-        var receivedTouched = false;   // stop auto-filling once the user types an amount
+        // How "Received" is filled:
+        //   auto   = customer sale: 0 (all udhar); walk-in: full total
+        //   full   = full total ("Full amount" button)
+        //   manual = whatever the user typed
+        var receivedMode = 'auto';
         var customer = null;           // { id, name, current_balance, ... }
 
         /* Add a product line (or +1 qty if it is already on the bill) */
@@ -176,8 +180,9 @@
             });
             var discount = App.toPaisa($('#discount').val() || '0') || 0;
             var total = Math.max(0, subtotal - discount);
-            if (!receivedTouched) {
-                $received.val(total ? App.money(total / 100).replace(/,/g, '') : '');
+            if (receivedMode !== 'manual') {
+                var fill = (receivedMode === 'full' || !customer) ? total : 0;
+                $received.val(fill ? App.money(fill / 100).replace(/,/g, '') : (customer ? '0' : ''));
             }
             var received = App.toPaisa($received.val() || '0');
             var due = received === null ? 0 : Math.max(0, total - received);
@@ -224,14 +229,14 @@
             $('#newBalanceRow').toggleClass('d-none', !c);
             $('#btnCredit').toggle(!!c);
             $('#saveSaleWhatsapp').toggleClass('d-none', !c);
+            // Customer sales start as all udhar; walk-in sales are paid in full.
+            receivedMode = 'auto';
             if (c) {
                 $('#customerName').text(c.name);
                 $('#customerMeta').text(c.customer_code + ' · ' + c.mobile);
                 $('#customerBalance').text(c.balance_formatted);
             } else {
                 $('#customerSearch').val('');
-                // Walk-in sales are always paid in full.
-                receivedTouched = false;
             }
             recalc();
         };
@@ -258,9 +263,9 @@
             $('#productSearch').trigger('focus');
         });
         $('#discount').on('input', recalc);
-        $received.on('input', function () { receivedTouched = true; recalc(); });
-        $('#btnFull').on('click', function () { receivedTouched = false; recalc(); });
-        $('#btnCredit').on('click', function () { receivedTouched = true; $received.val('0'); recalc(); });
+        $received.on('input', function () { receivedMode = 'manual'; recalc(); });
+        $('#btnFull').on('click', function () { receivedMode = 'full'; recalc(); });
+        $('#btnCredit').on('click', function () { receivedMode = 'auto'; recalc(); });
 
         // Enter in a line input moves back to product search instead of submitting.
         $tbody.on('keydown', 'input', function (e) {
