@@ -27,6 +27,12 @@ $stat = function ($c, $filled = FALSE) {
     <?php return ob_get_clean();
 };
 ?>
+<?php if ( ! empty($backup_problem)): ?>
+    <div class="alert alert-warning d-flex flex-wrap align-items-center">
+        <span class="mr-auto"><i class="fas fa-database"></i> <?= e($backup_problem) ?></span>
+        <a href="<?= site_url('backups') ?>" class="btn btn-sm btn-outline-dark ml-2">Open backups</a>
+    </div>
+<?php endif; ?>
 <div class="row">
     <?php foreach ($cards as $c): ?>
         <div class="col-6 col-xl-3 mb-3"><?= $stat($c) ?></div>

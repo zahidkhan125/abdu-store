@@ -18,6 +18,7 @@ defined('BASEPATH') OR exit('No direct script access allowed');
 |   reports.view        reports (sales, profit, outstanding, stock)
 |   users.manage        add / edit users, reset passwords
 |   settings.edit       store details, logo, WhatsApp templates
+|   backups.manage      database backups: list, backup now, download
 */
 $config['role_permissions'] = array(
     'admin' => array('*'),
@@ -81,4 +82,5 @@ $config['sidebar_menu'] = array(
     array('section' => 'Admin',   'label' => 'Reports',   'icon' => 'fa-chart-bar',      'url' => 'reports',   'permission' => 'reports.view',   'match' => array('reports')),
     array('section' => 'Admin',   'label' => 'Users',     'icon' => 'fa-user-shield',    'url' => 'users',     'permission' => 'users.manage',   'match' => array('users')),
     array('section' => 'Admin',   'label' => 'Settings',  'icon' => 'fa-cog',            'url' => 'settings',  'permission' => 'settings.edit',  'match' => array('settings')),
+    array('section' => 'Admin',   'label' => 'Backups',   'icon' => 'fa-database',       'url' => 'backups',   'permission' => 'backups.manage', 'match' => array('backups')),
 );

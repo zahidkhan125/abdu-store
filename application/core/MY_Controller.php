@@ -100,6 +100,13 @@ class Auth_Controller extends MY_Controller
             }
             redirect('profile/change_password');
         }
+
+        // Daily database backup: the first page opened each day makes it.
+        // Only on normal page loads, so saving a sale is never delayed.
+        if ($this->input->method() === 'get' && ! $this->input->is_ajax_request()) {
+            $this->load->library('Backup_service');
+            $this->backup_service->ensure_daily();
+        }
     }
 
     /**

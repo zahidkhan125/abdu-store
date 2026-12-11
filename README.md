@@ -49,6 +49,24 @@ C:\xampp\mysql\bin\mysql.exe -u root < database\upgrades\004_custom_sale_items.s
 C:\xampp\mysql\bin\mysql.exe -u root < database\upgrades\005_adjustment_reversal.sql
 ```
 
+### Daily database backups
+
+- **Automatic:** the first page anyone opens each day makes a compressed
+  backup (`mysqldump`, `.sql.gz`) in `application/backups/`, which is blocked
+  from the web. Backups older than 30 days are deleted, but the newest 7 are
+  always kept. If a backup fails, it is retried an hour later.
+- **Backups page** (admin, sidebar → Backups, permission `backups.manage`):
+  list, **Backup now**, download, and restore steps. Admins see a warning on
+  the dashboard if the last backup failed or is more than 2 days old.
+- **At a fixed time (optional):** to make a backup even when nobody opens the
+  app, schedule `database\backup.bat` once from Command Prompt:
+  `schtasks /Create /SC DAILY /ST 22:00 /TN "Store DB backup" /TR "C:\xampp\htdocs\store\database\backup.bat"`
+- **Second copy (recommended):** set `backup_copy_dir` in
+  `application/config/backup.php` to another drive or a Google Drive / OneDrive
+  folder, so a broken disk does not lose both the data and its backups.
+- **Restore:** phpMyAdmin → Import (with no database selected) → choose the
+  `.sql.gz` file. This replaces all current data.
+
 ### Before going live
 
 - Put a new random 32-character `encryption_key` in `application/config/config.php`.

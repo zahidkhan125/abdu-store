@@ -4,6 +4,10 @@ application/logs/*
 application/cache/*
 !application/cache/index.html
 
+# Database backups (contain all store data); keep the folder and its protection
+application/backups/*
+!application/backups/index.html
+
 # Uploaded files (store logo); keep the folder and its protection
 uploads/*
 !uploads/.htaccess
