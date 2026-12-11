@@ -50,11 +50,16 @@ class Customer_model extends MY_Model
      * Quick search of customers by name, code or mobile. Active only, unless
      * $include_inactive (payments: inactive customers may still pay).
      */
+    /** Customers matching $q; an empty $q lists the first 50 by name. */
     public function lookup($q, $include_inactive = FALSE, $limit = 10)
     {
         $q = trim((string) $q);
         if ($q === '') {
-            return array();
+            return $this->rows(
+                "SELECT id, customer_code, name, mobile, current_balance, status
+                   FROM customers WHERE " . ($include_inactive ? "1 = 1" : "status = 'active'") . "
+                  ORDER BY name LIMIT 50"
+            );
         }
         $like  = '%' . like_escape($q) . '%';
         $parts = array("name LIKE ? ESCAPE '!'", "customer_code LIKE ? ESCAPE '!'");

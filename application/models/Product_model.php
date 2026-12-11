@@ -56,11 +56,15 @@ class Product_model extends MY_Model
      * Quick search of ACTIVE products by name (sale screen).
      * Names that start with $q are listed first.
      */
+    /** Active products matching $q; an empty $q lists the first 50 by name. */
     public function lookup($q, $limit = 15)
     {
         $q = trim((string) $q);
         if ($q === '') {
-            return array();
+            return $this->rows(
+                "SELECT id, name, unit, selling_price, track_stock, stock_qty
+                   FROM products WHERE status = 'active' ORDER BY name LIMIT 50"
+            );
         }
         $esc = like_escape($q);
         return $this->rows(

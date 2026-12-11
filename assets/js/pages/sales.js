@@ -200,6 +200,7 @@
         App.autocomplete($('#productSearch'), {
             source: $('#productSearch').data('source'),
             empty: 'No active product found.',
+            showOnFocus: true,
             // Always offer to sell what was typed as a custom item.
             extra: function (q) { return { custom: true, name: q }; },
             render: function (p) {
@@ -244,6 +245,7 @@
         App.autocomplete($('#customerSearch'), {
             source: $('#customerSearch').data('source'),
             empty: 'No active customer found.',
+            showOnFocus: true,
             render: function (c) {
                 var owes = parseFloat(c.current_balance) > 0;
                 return '<div class="d-flex"><span class="mr-auto">' + App.escape(c.name) +

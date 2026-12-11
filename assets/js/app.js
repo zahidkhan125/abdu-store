@@ -321,22 +321,33 @@ var App = (function ($) {
             $menu.addClass('show');
         }
 
+        function load(q) {
+            if (xhr) { xhr.abort(); }
+            xhr = $.getJSON(url(opts.source), { q: q }).done(function (res) {
+                if ($.trim($input.val()) !== q) { return; }
+                var list = (res.data || []).slice();
+                // opts.extra(q): one more choice after the matches (e.g. "sell as custom item").
+                var extra = (opts.extra && q !== '') ? opts.extra(q, list) : null;
+                if (extra) { list.push(extra); }
+                render(list);
+            });
+        }
+
         $input.on('input', function () {
             clearTimeout(timer);
             var q = $.trim($input.val());
+            if (q === '' && opts.showOnFocus) { load(''); return; }
             if (q.length < (opts.minLength || 1)) { close(); return; }
-            timer = setTimeout(function () {
-                if (xhr) { xhr.abort(); }
-                xhr = $.getJSON(url(opts.source), { q: q }).done(function (res) {
-                    if ($.trim($input.val()) !== q) { return; }
-                    var list = (res.data || []).slice();
-                    // opts.extra(q): one more choice after the matches (e.g. "sell as custom item").
-                    var extra = opts.extra ? opts.extra(q, list) : null;
-                    if (extra) { list.push(extra); }
-                    render(list);
-                });
-            }, 200);
+            timer = setTimeout(function () { load(q); }, 200);
         });
+        // opts.showOnFocus: list the first items (server returns them for an empty q)
+        // as soon as the box is focused or clicked while empty.
+        if (opts.showOnFocus) {
+            $input.on('focus click', function () {
+                if ($.trim($input.val()) === '' && !$menu.hasClass('show')) { load(''); }
+            });
+            if ($input.is(':focus')) { load(''); }   // box had autofocus before this ran
+        }
         $input.on('keydown', function (e) {
             if (!$menu.hasClass('show') || !items.length) {
                 if (e.key === 'Escape') { close(); }

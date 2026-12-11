@@ -216,6 +216,8 @@ updates `stock_qty` in one transaction. Phase 4 (sales) uses it for `sale` and
   WhatsApp message and reports (`sale_items.product_id` is empty), but no
   product is created and no stock changes. Shopkeepers can use it too. Profit
   is unknown for custom items, because they have no purchase price.
+- Clicking the product or customer box while it is empty lists the first 50
+  active products / customers (A to Z); typing narrows the list.
 - **Customer** is optional. With no customer it is a walk-in sale and must be
   paid in full. With a customer, the whole bill is **udhar by default**
   (Received = 0). If the customer pays something, type the amount received or
