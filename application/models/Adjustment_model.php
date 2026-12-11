@@ -3,7 +3,8 @@ defined('BASEPATH') OR exit('No direct script access allowed');
 
 /**
  * Manual balance adjustments. Written only through Adjustment_service.
- * Rows are never changed: a wrong adjustment is fixed by an opposite one.
+ * Rows are never deleted: a wrong adjustment is reversed (status 'reversed'
+ * plus an opposite ADJUSTMENT_REVERSAL ledger entry).
  */
 class Adjustment_model extends MY_Model
 {
@@ -11,6 +12,16 @@ class Adjustment_model extends MY_Model
     {
         $id = $this->scalar('SELECT id FROM customer_adjustments WHERE request_token = ?', array((string) $token));
         return $id === NULL ? NULL : (int) $id;
+    }
+
+    public function lock($id)
+    {
+        return $this->row('SELECT * FROM customer_adjustments WHERE id = ? FOR UPDATE', array((int) $id));
+    }
+
+    public function update($id, array $data)
+    {
+        return $this->update_rows('customer_adjustments', $data, array('id' => (int) $id));
     }
 
     public function insert(array $data)

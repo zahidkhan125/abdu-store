@@ -245,6 +245,25 @@ class Customers extends Auth_Controller
         $this->json_success('Adjustment saved.');
     }
 
+    /** POST JSON: reverse a balance adjustment entered by mistake (admin). */
+    public function reverse_adjustment($id = 0, $adjustment_id = 0)
+    {
+        if ($this->input->method() !== 'post') {
+            show_404();
+        }
+        $this->require_permission('adjustments.create');
+        $this->load->library('Adjustment_service');
+
+        try {
+            $result = $this->adjustment_service->reverse((int) $id, (int) $adjustment_id, $this->input->post(), $this->user['id']);
+        } catch (Exception $e) {
+            $this->json_exception($e);
+            return;
+        }
+        $this->session->set_flashdata('success', 'Adjustment reversed. New balance: ' . format_money($result['balance_after']) . '.');
+        $this->json_success('Adjustment reversed.');
+    }
+
     private function find_or_404($id)
     {
         $customer = ctype_digit((string) $id) ? $this->Customer_model->find((int) $id) : NULL;

@@ -14,7 +14,8 @@ defined('BASEPATH') OR exit('No direct script access allowed');
 class Ledger_service
 {
     const ENTRY_TYPES  = array('OPENING', 'SALE', 'SALE_RECEIPT', 'PAYMENT', 'SALE_VOID',
-                               'SALE_RECEIPT_VOID', 'PAYMENT_REVERSAL', 'ADJUSTMENT');
+                               'SALE_RECEIPT_VOID', 'PAYMENT_REVERSAL', 'ADJUSTMENT',
+                               'ADJUSTMENT_REVERSAL');
     const SOURCE_TYPES = array('customer', 'sale', 'payment', 'adjustment');
 
     /** @var CI_Controller */

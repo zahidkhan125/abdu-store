@@ -121,6 +121,41 @@
         });
     }
 
+    /* ---------- Reverse a balance adjustment (admin) ---------- */
+    $(document).on('click', '.js-reverse-adjustment', function () {
+        var $btn = $(this);
+        var effect = $btn.data('increase') == 1
+            ? 'The balance will go down by ' : 'The balance will go up by ';
+        Swal.fire({
+            icon: 'warning',
+            title: 'Reverse adjustment ' + $btn.data('ref') + '?',
+            html: App.escape(effect + $btn.data('amount')) + '.<br>This cannot be undone.',
+            input: 'text',
+            inputPlaceholder: 'Reason (required)',
+            inputAttributes: { maxlength: 200 },
+            showCancelButton: true,
+            confirmButtonText: 'Reverse adjustment',
+            confirmButtonColor: '#dc3545',
+            reverseButtons: true,
+            focusCancel: true,
+            showLoaderOnConfirm: true,
+            preConfirm: function (reason) {
+                if (!$.trim(reason)) {
+                    Swal.showValidationMessage('Please give a reason.');
+                    return false;
+                }
+                return App.post('customers/reverse_adjustment/' + $btn.data('customer') + '/' + $btn.data('id'), { reason: reason })
+                    .then(function (res) { return res; }, function (res) {
+                        if (!res.handled) { Swal.showValidationMessage(res.message || 'Could not reverse the adjustment.'); }
+                        return false;
+                    });
+            },
+            allowOutsideClick: function () { return !Swal.isLoading(); }
+        }).then(function (r) {
+            if (r.isConfirmed && r.value) { window.location.reload(); }
+        });
+    });
+
     /* ---------- Activate / deactivate ---------- */
     $(document).on('click', '.js-toggle-status', function () {
         var $btn = $(this);

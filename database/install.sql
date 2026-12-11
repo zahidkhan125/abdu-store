@@ -235,6 +235,10 @@ CREATE TABLE `customer_adjustments` (
     `direction`       ENUM('debit','credit') NOT NULL COMMENT 'debit = increases balance',
     `amount`          DECIMAL(12,2) NOT NULL,
     `reason`          VARCHAR(255)  NOT NULL,
+    `status`          ENUM('active','reversed') NOT NULL DEFAULT 'active',
+    `reversal_reason` VARCHAR(255)  NULL,
+    `reversed_by`     INT UNSIGNED  NULL,
+    `reversed_at`     DATETIME      NULL,
     `created_by`      INT UNSIGNED  NOT NULL,
     `created_at`      DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP,
     PRIMARY KEY (`id`),
@@ -243,6 +247,7 @@ CREATE TABLE `customer_adjustments` (
     KEY `idx_adjustments_customer` (`customer_id`),
     CONSTRAINT `fk_adjustments_customer`   FOREIGN KEY (`customer_id`) REFERENCES `customers` (`id`),
     CONSTRAINT `fk_adjustments_created_by` FOREIGN KEY (`created_by`)  REFERENCES `users` (`id`),
+    CONSTRAINT `fk_adjustments_reversed_by` FOREIGN KEY (`reversed_by`) REFERENCES `users` (`id`),
     CONSTRAINT `chk_adjustments_amount` CHECK (`amount` > 0)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
@@ -259,7 +264,7 @@ CREATE TABLE `customer_ledger` (
     `customer_id`  INT UNSIGNED  NOT NULL,
     `entry_date`   DATETIME      NOT NULL,
     `entry_type`   ENUM('OPENING','SALE','SALE_RECEIPT','PAYMENT','SALE_VOID','SALE_RECEIPT_VOID',
-                        'PAYMENT_REVERSAL','ADJUSTMENT') NOT NULL,
+                        'PAYMENT_REVERSAL','ADJUSTMENT','ADJUSTMENT_REVERSAL') NOT NULL,
     `source_type`  ENUM('customer','sale','payment','adjustment') NOT NULL,
     `source_id`    INT UNSIGNED  NOT NULL,
     `reference_no` VARCHAR(20)   NOT NULL,

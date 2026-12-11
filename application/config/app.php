@@ -14,7 +14,7 @@ defined('BASEPATH') OR exit('No direct script access allowed');
 |   products.stock      manual stock adjustment
 |   sales.void          void a sale (reverses balance and stock)
 |   payments.reverse    reverse a payment entered by mistake
-|   adjustments.create  manual balance adjustment with a reason
+|   adjustments.create  manual balance adjustment with a reason (and reversing one)
 |   reports.view        reports (sales, profit, outstanding, stock)
 |   users.manage        add / edit users, reset passwords
 |   settings.edit       store details, logo, WhatsApp templates

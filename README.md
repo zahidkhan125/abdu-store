@@ -46,6 +46,7 @@ C:\xampp\mysql\bin\mysql.exe -u root < database\upgrades\001_optional_selling_pr
 C:\xampp\mysql\bin\mysql.exe -u root < database\upgrades\002_whatsapp_open_with.sql
 C:\xampp\mysql\bin\mysql.exe -u root < database\upgrades\003_sale_item_cost.sql
 C:\xampp\mysql\bin\mysql.exe -u root < database\upgrades\004_custom_sale_items.sql
+C:\xampp\mysql\bin\mysql.exe -u root < database\upgrades\005_adjustment_reversal.sql
 ```
 
 ### Before going live
@@ -300,8 +301,10 @@ updates `stock_qty` in one transaction. Phase 4 (sales) uses it for `sale` and
   decrease a customer's balance with a required reason, e.g. a returned item,
   a write-off or a wrong opening balance. It creates `A-000001`… in
   `customer_adjustments` and an `ADJUSTMENT` ledger entry, in one
-  transaction. An adjustment is never edited or deleted: to undo it, post the
-  opposite adjustment.
+  transaction. An adjustment is never edited or deleted. To undo one entered
+  by mistake, click the undo button on its ledger row (**Reverse**, reason
+  required): the adjustment is marked reversed and an opposite
+  `ADJUSTMENT_REVERSAL` ledger entry is posted. It can be reversed only once.
 
 ## Phase 6 test checklist
 
@@ -315,6 +318,8 @@ updates `stock_qty` in one transaction. Phase 4 (sales) uses it for `sale` and
 | 6 | Increase by 75.50, reason "Correction" | Balance up by 75.50 |
 | 7 | Shopkeeper | Can open the statement; no Adjust balance button; posting to `/customers/adjust/1` gives a permission error |
 | 8 | Customer with more than 50 entries | Profile shows the latest 50 and a link to the full statement |
+| 9 | Admin: undo button on the "Adjustment: Written off" row → give a reason | Balance back up by 250; new row "Adjustment A-… reversed: …"; original row shows "Reversed", no undo button |
+| 10 | Post the same reversal again (e.g. two tabs) | Error "This adjustment is already reversed." |
 
 ---
 

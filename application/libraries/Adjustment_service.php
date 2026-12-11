@@ -98,6 +98,64 @@ class Adjustment_service
         }
     }
 
+    /**
+     * Reverse an adjustment entered by mistake: posts the opposite amount as
+     * ADJUSTMENT_REVERSAL and marks the adjustment 'reversed'. Nothing is deleted.
+     *
+     * @param int $customer_id the adjustment must belong to this customer
+     * @return array balance_after (DECIMAL string)
+     */
+    public function reverse($customer_id, $id, array $input, $user_id)
+    {
+        $reason = preg_replace('/\s+/u', ' ', $this->str($input, 'reason'));
+        if ($reason === '') {
+            throw new App_exception('Please give a reason for reversing.', array('reason' => 'Reason is required.'));
+        }
+        if (mb_strlen($reason) > 200) {
+            throw new App_exception(self::INVALID, array('reason' => 'Reason must be 200 characters or fewer.'));
+        }
+
+        try {
+            return db_transaction(function () use ($customer_id, $id, $reason, $user_id) {
+                $adj = $this->CI->Adjustment_model->lock($id);
+                if ( ! $adj || (int) $adj['customer_id'] !== (int) $customer_id) {
+                    throw new App_exception('Adjustment not found.');
+                }
+                if ($adj['status'] === 'reversed') {
+                    throw new App_exception('This adjustment is already reversed.');
+                }
+
+                $amount = money_to_paisa($adj['amount']);
+                $result = $this->CI->ledger_service->post(array(
+                    'customer_id'  => $adj['customer_id'],
+                    'entry_type'   => 'ADJUSTMENT_REVERSAL',
+                    'source_type'  => 'adjustment',
+                    'source_id'    => $adj['id'],
+                    'reference_no' => $adj['reference_no'],
+                    'description'  => 'Adjustment ' . $adj['reference_no'] . ' reversed: ' . $reason,
+                    // Opposite of the original direction.
+                    'debit_paisa'  => $adj['direction'] === 'credit' ? $amount : 0,
+                    'credit_paisa' => $adj['direction'] === 'debit' ? $amount : 0,
+                    'created_by'   => $user_id,
+                ));
+
+                $this->CI->Adjustment_model->update($adj['id'], array(
+                    'status'          => 'reversed',
+                    'reversal_reason' => $reason,
+                    'reversed_by'     => (int) $user_id,
+                    'reversed_at'     => now_datetime(),
+                ));
+                return array('balance_after' => paisa_to_decimal($result['balance_after']));
+            });
+        } catch (Db_exception $e) {
+            // uq_ledger_source: a reversal for this adjustment already exists.
+            if ($e->getCode() === 1062) {
+                throw new App_exception('This adjustment is already reversed.');
+            }
+            throw $e;
+        }
+    }
+
     private function str(array $input, $key)
     {
         return isset($input[$key]) && is_string($input[$key]) ? trim($input[$key]) : '';

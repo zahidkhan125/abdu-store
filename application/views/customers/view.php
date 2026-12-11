@@ -2,6 +2,15 @@
 $c       = $customer;
 $balance = money_to_paisa($c['current_balance'], TRUE);
 $source_links = array('sale' => 'sales/view/', 'payment' => 'payments/view/');
+// Adjustments already reversed. A reversal is always posted after its
+// adjustment, so if the adjustment row is shown its reversal is too.
+$reversed_adjustments = array();
+foreach ($entries as $en) {
+    if ($en['entry_type'] === 'ADJUSTMENT_REVERSAL') {
+        $reversed_adjustments[(int) $en['source_id']] = TRUE;
+    }
+}
+$can_reverse_adjustment = user_can('adjustments.create');
 $wa_labels    = array(
     'whatsapp_sale_template'    => 'Purchase details',
     'whatsapp_payment_template' => 'Payment received',
@@ -126,7 +135,22 @@ $wa_labels    = array(
                                         <?= e($en['reference_no']) ?>
                                     <?php endif; ?>
                                 </td>
-                                <td><?= e($en['description']) ?></td>
+                                <td>
+                                    <?= e($en['description']) ?>
+                                    <?php if ($en['entry_type'] === 'ADJUSTMENT'): ?>
+                                        <?php if (isset($reversed_adjustments[(int) $en['source_id']])): ?>
+                                            <?= status_badge('reversed') ?>
+                                        <?php elseif ($can_reverse_adjustment): ?>
+                                            <button type="button" class="btn btn-link btn-sm text-danger p-0 ml-1 js-reverse-adjustment"
+                                                    title="Reverse this adjustment"
+                                                    data-customer="<?= (int) $c['id'] ?>" data-id="<?= (int) $en['source_id'] ?>" data-ref="<?= e($en['reference_no']) ?>"
+                                                    data-increase="<?= money_to_paisa($en['debit']) ? 1 : 0 ?>"
+                                                    data-amount="<?= e(format_money(money_to_paisa($en['debit']) ? $en['debit'] : $en['credit'])) ?>">
+                                                <i class="fas fa-undo"></i>
+                                            </button>
+                                        <?php endif; ?>
+                                    <?php endif; ?>
+                                </td>
                                 <td class="text-right"><?= money_to_paisa($en['debit']) ? e(format_money($en['debit'], FALSE)) : '' ?></td>
                                 <td class="text-right"><?= money_to_paisa($en['credit']) ? e(format_money($en['credit'], FALSE)) : '' ?></td>
                                 <td class="text-right font-weight-bold"><?= e(format_money($en['running_balance'], FALSE)) ?></td>
@@ -153,7 +177,7 @@ $wa_labels    = array(
                 <p class="small text-muted mb-2">
                     Current balance: <strong><?= e(format_money($c['current_balance'])) ?></strong>.
                     Use this for corrections, returns or write-offs. Sales and payments have their own screens.
-                    An adjustment cannot be edited; to undo it, post the opposite adjustment.
+                    An adjustment cannot be edited; to undo one, use the <i class="fas fa-undo"></i> button on its ledger row.
                 </p>
                 <div class="form-group">
                     <div class="btn-group btn-group-toggle w-100" data-toggle="buttons">
