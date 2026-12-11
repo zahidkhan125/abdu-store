@@ -47,6 +47,7 @@ C:\xampp\mysql\bin\mysql.exe -u root < database\upgrades\002_whatsapp_open_with.
 C:\xampp\mysql\bin\mysql.exe -u root < database\upgrades\003_sale_item_cost.sql
 C:\xampp\mysql\bin\mysql.exe -u root < database\upgrades\004_custom_sale_items.sql
 C:\xampp\mysql\bin\mysql.exe -u root < database\upgrades\005_adjustment_reversal.sql
+C:\xampp\mysql\bin\mysql.exe -u root < database\upgrades\006_whatsapp_roman_urdu.sql
 ```
 
 ### Daily database backups
